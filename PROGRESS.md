@@ -1,0 +1,81 @@
+# Panther's Den Wallpaper — Progress
+
+## Phase 0: Environment verification
+- [x] Confirmed Fedora 43, Plasma 6, Wayland session
+- [x] Confirmed PipeWire is the audio server
+- [x] Confirmed Qt 6 and Plasma dev headers available (or noted what's missing)
+- [x] Created ~/Projects/panthersden-wallpaper/ and git init
+- [x] .gitignore, README, PROGRESS, DEVLOG scaffolded and committed
+- [ ] ⏸ PAUSE — confirm with Caelum before proceeding
+
+## Phase 1: Asset generation
+- [ ] tools/palette.py written — 5 hex codes + interpolation helpers
+- [ ] tools/generate_assets.py writes 3 tiers of cloud sprites (multiple shapes each)
+- [ ] Star sprite atlas (1x1, 2x2, 3x3 silver-white variants)
+- [ ] Rain + snow particle sprites
+- [ ] Grid floor base texture (if not pure QML)
+- [ ] Assets land in wallpaper/contents/images/
+- [ ] Manually verified a few scaled up
+- [ ] ⏸ PAUSE — show Caelum scaled-up sprites, confirm aesthetic
+
+## Phase 2: Plasma wallpaper scaffold + static scene
+- [ ] metadata.json — Plasma 6 schema
+- [ ] main.xml config (cycleDurationSeconds, enableAudio, weatherFrequency, etc.)
+- [ ] main.qml static night: black gradient, stars, one cloud, grid floor, horizon line
+- [ ] scripts/install.sh installs to ~/.local/share/plasma/wallpapers/
+- [ ] Wallpaper appears in System Settings → Wallpaper → Type
+- [ ] Caelum selects it, sees static scene
+- [ ] ⏸ PAUSE — Caelum confirms static scene
+
+## Phase 3: Day/night cycle
+- [ ] Cycle state machine (0.0 → 1.0 over configured duration)
+- [ ] Sky gradient interpolates across 5 phases
+- [ ] Stars fade in/out by phase
+- [ ] Cloud tint shifts with time of day
+- [ ] Grid brightness shifts subtly
+- [ ] Configurable duration works (test with 1-min fast cycle for debug)
+- [ ] ⏸ PAUSE — Caelum watches full fast cycle, confirms transitions
+
+## Phase 4: Passive motion
+- [ ] Clouds parallax-scroll horizontally across 3 layers
+- [ ] Grid scrolls toward viewer
+- [ ] Ambient star flicker (non-audio)
+- [ ] Shooting stars at random intervals, animate, fade
+- [ ] ⏸ PAUSE — Caelum confirms motion
+
+## Phase 5: Weather system
+- [ ] Weather state machine (idle → event → cleanup → idle)
+- [ ] Random scheduler, configurable frequency
+- [ ] Rain renderer
+- [ ] Snow renderer
+- [ ] Fog renderer
+- [ ] Lightning renderer (pre-flash + flash)
+- [ ] Aurora renderer (night-only)
+- [ ] Hidden debug option to force-trigger each event
+- [ ] ⏸ PAUSE — Caelum triggers each manually, confirms all five
+
+## Phase 6: Audio reactivity (Cava)
+- [ ] Cava installed and standalone-tested
+- [ ] panthersden-cava.service systemd unit
+- [ ] Cava config (tools/cava-config.conf) — raw binary → pipe
+- [ ] QML AudioReader reads pipe, computes intensity
+- [ ] Stars twinkle on audio peaks (night only)
+- [ ] Graceful fallback on empty/missing pipe
+- [ ] Config panel toggle to disable audio reactivity
+- [ ] ⏸ PAUSE — Caelum plays music, confirms response
+
+## Phase 7: Install/uninstall/dev scripts
+- [ ] scripts/install.sh installs wallpaper + service, enables service
+- [ ] scripts/uninstall.sh removes everything
+- [ ] scripts/dev-reload.sh reinstalls + restarts plasmashell
+- [ ] End-to-end tested on clean session
+- [ ] ⏸ PAUSE — Caelum runs uninstall then install, confirms clean state
+
+## Phase 8: Polish and docs
+- [ ] README with screenshots (Caelum provides), install, troubleshooting
+- [ ] docs/architecture.md
+- [ ] docs/palette.md
+- [ ] docs/known-issues.md
+- [ ] Code reviewed for hardcoded paths / personal info
+- [ ] Repo ready for optional manual public push
+- [ ] ⏸ DONE — final review with Caelum

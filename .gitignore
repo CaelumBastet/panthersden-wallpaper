@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Qt / QML
+*.qmlc
+*.jsc
+.qmlls.ini
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS / runtime
+*.log
+*.pid
+core
+core.*
+
+# Local-only secrets or personal scratch
+.local/
+scratch/
+*.local.*
