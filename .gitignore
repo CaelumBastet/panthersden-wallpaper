@@ -30,3 +30,6 @@ core.*
 .local/
 scratch/
 *.local.*
+
+# Asset preview output (regeneratable via `python3 tools/generate_assets.py --preview`)
+tools/preview/

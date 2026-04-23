@@ -9,13 +9,13 @@
 - [ ] ⏸ PAUSE — confirm with Caelum before proceeding
 
 ## Phase 1: Asset generation
-- [ ] tools/palette.py written — 5 hex codes + interpolation helpers
-- [ ] tools/generate_assets.py writes 3 tiers of cloud sprites (multiple shapes each)
-- [ ] Star sprite atlas (1x1, 2x2, 3x3 silver-white variants)
-- [ ] Rain + snow particle sprites
-- [ ] Grid floor base texture (if not pure QML)
-- [ ] Assets land in wallpaper/contents/images/
-- [ ] Manually verified a few scaled up
+- [x] tools/palette.py written — 5 hex codes + interpolation helpers (sRGB lerp + gamma-correct lerp + nearest-anchor audit)
+- [x] tools/generate_assets.py writes 3 tiers of cloud sprites (multiple shapes each) — 3 silver + 3 purple per tier × 3 tiers = 18 cloud sprites
+- [x] Star sprite atlas (1x1, 2x2, 3x3 silver-white variants) — plus 4x4 "twinkle plus" added per Caelum's Phase 1 input
+- [x] Rain + snow particle sprites — 1 rain streak (3x6 diagonal) + snow_1x1 + snow_2x2
+- [x] Grid floor base texture (if not pure QML) — **deferred to pure QML in Phase 2** (more flexible scrolling perspective)
+- [x] Assets land in wallpaper/contents/images/{clouds,stars,weather}/
+- [x] Manually verified a few scaled up (`tools/preview/sheet.png`)
 - [ ] ⏸ PAUSE — show Caelum scaled-up sprites, confirm aesthetic
 
 ## Phase 2: Plasma wallpaper scaffold + static scene

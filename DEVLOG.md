@@ -31,3 +31,26 @@ Append-only build log. Timestamped, terse, factual.
 - Repo: local-only at `~/Projects/panthersden-wallpaper/`. No remote until Caelum manually strips personal info.
 
 **Phase 0 work:** created repo dir, scaffolded `.gitignore`, `README.md`, `PROGRESS.md`, `DEVLOG.md`, `LICENSE` (GPLv3 full text), made initial commit, hit ⏸ PAUSE.
+
+---
+
+## 2026-04-22 — Phase 1: Asset generation
+
+**Decisions:**
+
+- **Clouds: blocky/angular** (Caelum's call) — built from chunky stair-step skylines (heights only change every 2 columns) with 2/3/4 px blocks for far/mid/near tiers respectively.
+- **Two cloud color bases per silhouette**: `silver` (SILVER_WHITE body, ROYAL_PURPLE 1px bottom shadow, no top highlight) and `purple` (ROYAL_PURPLE body, SILVER_WHITE 1px top highlight, AMOLED_BLACK 1px bottom shadow). Same RNG seed per (tier, variant_idx), so silver and purple clouds of the same variant share a silhouette — opens the door to crossfading palettes during day/night transitions in Phase 3.
+- **Silver clouds read flatter than purple ones** because there's no brighter-than-silver palette anchor for a top highlight. Flagged for Caelum at the Phase 1 PAUSE — options: accept (use silver clouds as "distant haze" tier only), thicken the bottom shadow, or extend the palette with one near-white intermediate.
+- **Star atlas**: 1×1, 2×2, 3×3 solid SILVER_WHITE squares + a 4×4 "twinkle plus" (4×4 bbox with corners empty — fat plus shape). Per Caelum's spec, Phase 6 swaps stars to the plus on audio peaks instead of just brightening — more visual pop, no extra CPU.
+- **Weather sprites**: 3×6 ELECTRIC_BLUE diagonal rain streak + SILVER_WHITE snow_1x1 and snow_2x2. Fog, lightning, and aurora are deferred to QML (no static asset needed — they're full-screen overlays / shaders).
+- **Grid floor**: deferred to pure QML in Phase 2 (PROGRESS.md item already allowed this). Easier to handle scrolling perspective in QML than to bake a tiling texture.
+- **Preview pipeline**: `python3 tools/generate_assets.py --preview` writes 8×-upscaled copies of every sprite plus a composite `tools/preview/sheet.png` for visual review. `tools/preview/` is gitignored — output is fully regeneratable.
+
+**Output (25 sprites total):**
+- `wallpaper/contents/images/clouds/` — 18 PNGs (`cloud_{far,mid,near}_{silver,purple}_{0,1,2}.png`)
+- `wallpaper/contents/images/stars/` — 4 PNGs (`star_1x1.png`, `star_2x2.png`, `star_3x3.png`, `star_4x4_plus.png`)
+- `wallpaper/contents/images/weather/` — 3 PNGs (`rain_streak.png`, `snow_1x1.png`, `snow_2x2.png`)
+
+**Sprite size sanity check** (1x, max dims): far clouds 16×{2,4}, mid clouds 36×9, near clouds 64×16. Stars 1–4 px. Weather 1–6 px. All well under any reasonable atlas budget.
+
+**Hit ⏸ PAUSE** for Caelum to review `tools/preview/sheet.png` and confirm aesthetic / decide on the silver-cloud flatness question.
