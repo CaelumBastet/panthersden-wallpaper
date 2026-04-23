@@ -115,3 +115,25 @@ GridFloor.qml:36: TypeError: Cannot read property 'electricBlue' of undefined
 **Process change**: updated `install.sh`'s closing hint to spell out the hot-reload requirement (instead of presenting it as an "if it doesn't appear" fallback). The canonical `scripts/dev-reload.sh` lands in Phase 7; until then, manually run the restart after every reinstall.
 
 **Phase 2 closed.**
+
+---
+
+## 2026-04-22 — Phase 3: day/night cycle
+
+**Design:**
+
+- `cyclePhase` is a `real` property on the root WallpaperItem, advanced 0.0 → 1.0 over `cycleDurationSeconds` by a looped `NumberAnimation`. No timer, no manual delta math — QML's animation framework handles smoothness and catch-up if the GUI thread stalls.
+- **5 phases** per the spec: deep night (0.00–0.15) → dawn (0.15–0.25) → day (0.25–0.75) → dusk (0.75–0.85) → night (0.85–1.00). Sky and Stars compute their own per-phase response from `cyclePhase` so each subcomponent is self-contained.
+- **Sky.qml** uses 8 keyframes (3 stop colors × 8 phases) with linear interpolation in sRGB. The 0.0 and 1.0 keyframes match so the cycle seam is invisible. **Jade green (#00E5A0) appears as the bottom-stop color at the dawn AND dusk peaks (phase 0.20 and 0.80)** — that's the spec's "brief golden-jade horizon" landing as a horizon kiss for ~6s of the 1-min test cycle.
+- **Stars.qml** is one big `Item` with `opacity` driven by phase: 1.0 night, ramp down through dawn, 0.0 day, ramp up through dusk. `visible: opacity > 0.001` skips GPU rendering entirely during day.
+- **Cloud opacity** rides the same phase curve (0.35 night → 1.0 day). Phase 4 will replace this single cloud with a 3-layer parallax field that uses both silver and purple cloud variants.
+- **Configuration**: `configuration.cycleDurationSeconds` is read at root, with a `_devCycleDurationOverride` int property that, when non-zero, overrides the kcfg value for fast-cycle testing. After Phase 3 PAUSE confirmation, `_devCycleDurationOverride` is set back to 0 so the kcfg default (1800 s = 30 min) takes over.
+- **debugForcePhase**: when set to "night"/"dawn"/"day"/"dusk", stops the animation and snaps `cyclePhase` to the center of that phase. Lets us isolate any single phase for visual debug without waiting.
+- **Pattern caution learned in Phase 2 carried forward**: subcomponents take values via typed `required property real cyclePhase` (passed explicitly from main.qml as `cyclePhase: root.cyclePhase`). No id-scope `root.X` reads from inside subcomponent bindings — that pattern silently broke in Phase 2 and we don't trust it until proven safe.
+
+**Verification:**
+- Caelum tested with `_devCycleDurationOverride = 60` (1-min cycle).
+- `systemctl --user restart plasma-plasmashell.service` initially crashed plasmashell ungracefully (probably a race between containment teardown and reload), but plasmashell came back up running the new code — effectively a clean restart.
+- Caelum watched the cycle transition into day, then back to night. Colors good. Cloud bright at day, dim at night. No QML errors in journalctl.
+
+**Phase 3 closed.** `_devCycleDurationOverride` reset to 0 — wallpaper now uses the kcfg default of 1800 s (30 min) until config UI ships in Phase 8.

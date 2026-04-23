@@ -1,10 +1,14 @@
-// Static star field for Phase 2 — scatters star sprites across the sky region
-// using a deterministic hash so the layout is stable across reloads but feels random.
-// Phase 3 adds fade-by-phase, Phase 4 adds ambient flicker, Phase 6 adds audio twinkle.
+// Static star field with phase-driven opacity (full at night, fade at dawn,
+// off during day, fade in at dusk). Layout is deterministic via Wang hash so
+// the same screen size always renders the same star positions across reloads.
+//
+// Phase 4 will add ambient flicker; Phase 6 audio twinkle.
 import QtQuick
 
 Item {
     id: starField
+
+    required property real cyclePhase
 
     // How far down the screen stars are allowed (matches main.qml horizonFraction).
     property real horizonFraction: 0.7
@@ -24,6 +28,18 @@ Item {
     }
     function _rand01(n) { return (_hash(n) % 100000) / 100000.0 }
     function _intInRange(n, lo, hi) { return lo + Math.floor(_rand01(n) * (hi - lo + 1)) }
+
+    function _starOpacity(phase) {
+        if (phase < 0.15) return 1.0                                  // deep night
+        if (phase < 0.25) return 1.0 - (phase - 0.15) / 0.10          // dawn — fade out
+        if (phase < 0.75) return 0.0                                  // day
+        if (phase < 0.85) return (phase - 0.75) / 0.10                // dusk — fade in
+        return 1.0                                                    // night
+    }
+
+    opacity: _starOpacity(cyclePhase)
+    // Skip rendering entirely when stars are invisible — saves GPU time during day.
+    visible: opacity > 0.001
 
     Repeater {
         model: starField.count

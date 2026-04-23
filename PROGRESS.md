@@ -28,13 +28,13 @@
 - [x] ⏸ PAUSE — Caelum confirmed: jade horizon, AMOLED-black floor, sky/stars/cloud rendering correctly
 
 ## Phase 3: Day/night cycle
-- [ ] Cycle state machine (0.0 → 1.0 over configured duration)
-- [ ] Sky gradient interpolates across 5 phases
-- [ ] Stars fade in/out by phase
-- [ ] Cloud tint shifts with time of day
-- [ ] Grid brightness shifts subtly
-- [ ] Configurable duration works (test with 1-min fast cycle for debug)
-- [ ] ⏸ PAUSE — Caelum watches full fast cycle, confirms transitions
+- [x] Cycle state machine (0.0 → 1.0 over configured duration) — `cyclePhase` real property + NumberAnimation on root
+- [x] Sky gradient interpolates across 5 phases — 8-keyframe lerp (3 stops × 8 phases) with jade horizon kiss at dawn AND dusk
+- [x] Stars fade in/out by phase — full at night, off in day, smooth ramps in dawn/dusk; visible:false during day to skip GPU work
+- [x] Cloud tint shifts with time of day — sample cloud opacity 0.35 at night → 1.0 at day
+- [x] ~~Grid brightness shifts subtly~~ — N/A (grid removed in Phase 2 per Caelum's preference)
+- [x] Configurable duration works (test with 1-min fast cycle for debug) — confirmed via `_devCycleDurationOverride = 60`; reads `configuration.cycleDurationSeconds` (kcfg default 1800)
+- [x] ⏸ PAUSE — Caelum watched 1-minute cycle, confirmed: colors good, cloud bright→dim, no QML errors
 
 ## Phase 4: Passive motion
 - [ ] Clouds parallax-scroll horizontally across 3 layers
