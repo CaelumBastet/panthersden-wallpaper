@@ -78,3 +78,23 @@ Append-only build log. Timestamped, terse, factual.
 - QML lint deferred (`qmllint6` not installed; `qt6-qtdeclarative-tools` not pulled in by base Qt6). Plasma will surface any QML errors in its journalctl logs when Caelum selects the wallpaper.
 
 **Hit ⏸ PAUSE** for Caelum to open System Settings → Wallpaper, select Panther's Den, and confirm the static night scene renders.
+
+---
+
+## 2026-04-22 — Phase 2 fix-up: palette QtObject + grid removal
+
+**Caelum's report at the Phase 2 PAUSE**: "horizon band shows as white not jade green; no grid floor showing (and I like it without the grid)."
+
+**Root cause**: Plasma logs (`journalctl --user -t plasma-plasmashell`) showed:
+```
+Sky.qml:16: TypeError: Cannot read property 'amoledBlack' of undefined
+main.qml:65:9: Unable to assign [undefined] to QColor
+GridFloor.qml:36: TypeError: Cannot read property 'electricBlue' of undefined
+```
+`Palette { id: pal }` as a child of `WallpaperItem` did NOT make `pal` resolvable in sibling id-scope. Best guess: QtObject children of a Plasma item subtype aren't added to `data`, so the id stays invisible to siblings. `pal.jadeGreen` → undefined → Rectangle.color defaulted to its built-in white. Same root cause for the Canvas grid (no fillStyle = no painting).
+
+**Fix**: deleted `Palette.qml`, inlined the 5 palette colors as `readonly property color` on the root WallpaperItem, and switched subcomponents from `required property var pal` to `required property var scene` (passing `scene: root`) so they reach the palette through the scene root.
+
+**Also done**: deleted `GridFloor.qml` and replaced the bottom-30% region with a solid AMOLED-black `Rectangle`, since Caelum prefers the look without the Tron grid. Jade horizon band remains as the seam between sky and floor.
+
+**Files changed**: rewrote `main.qml`, `Sky.qml`, `Stars.qml`; deleted `Palette.qml`, `GridFloor.qml`. `kpackagetool6 --upgrade` correctly removed the deleted files from the install dir.

@@ -1,33 +1,46 @@
 // Panther's Den wallpaper — root WallpaperItem.
 //
 // Phase 2 scope: STATIC night scene (no animation yet).
-//   sky gradient -> stars -> sample cloud -> grid floor -> jade horizon band
+//   sky gradient -> stars -> sample cloud -> jade horizon band -> AMOLED-black floor
 // Phase 3 wires day/night cycle into Sky and Stars.
-// Phase 4 adds parallax cloud layers, grid scrolling, ambient flicker, shooting stars.
+// Phase 4 adds parallax cloud layers, ambient flicker, shooting stars.
 // Phase 5 layers weather. Phase 6 wires audio reactivity.
+//
+// Note: palette is declared inline as `readonly property color` on this root.
+// Avoids the QtObject-id-scope quirk where a `Palette { id: pal }` child of
+// WallpaperItem doesn't register `pal` in sibling id scope (QML treats it as
+// non-data, ids stay invisible to siblings).
 import QtQuick
 import org.kde.plasma.plasmoid
 
 WallpaperItem {
     id: root
 
-    Palette { id: pal }
+    // Palette anchors — mirror of tools/palette.py.
+    readonly property color amoledBlack:  "#000000"
+    readonly property color electricBlue: "#00B4D8"
+    readonly property color silverWhite:  "#E5E5E5"
+    readonly property color jadeGreen:    "#00E5A0"
+    readonly property color royalPurple:  "#7B2FBE"
 
-    // Where sky meets floor. Stars stay above this line; grid stays below.
+    // Where sky meets floor. Stars stay above this line.
     readonly property real horizonFraction: 0.7
     readonly property int  horizonY: Math.floor(height * horizonFraction)
 
+    // Sky — only fills the area above the horizon.
     Sky {
         id: sky
-        anchors.fill: parent
-        pal: root.pal
-        horizonFraction: root.horizonFraction
+        x: 0
+        y: 0
+        width: parent.width
+        height: root.horizonY
+        scene: root
     }
 
+    // Stars sit above the horizon, in front of the sky gradient.
     Stars {
         id: stars
         anchors.fill: parent
-        pal: root.pal
         horizonFraction: root.horizonFraction
         count: 90
     }
@@ -45,23 +58,24 @@ WallpaperItem {
         mipmap: false
     }
 
-    GridFloor {
+    // Solid AMOLED-black floor (no grid for now — Caelum prefers it without).
+    // Phase 4/8 may revisit; if a floor element comes back, it slots in here.
+    Rectangle {
         id: floor
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
+        x: 0
+        y: root.horizonY
+        width: root.width
         height: root.height - root.horizonY
-        pal: root.pal
+        color: root.amoledBlack
     }
 
-    // Jade horizon band — drawn last so it sits on top of the grid's top edge
-    // and any sky bleed.
+    // Jade horizon band — drawn last so it sits on top of any sky bleed.
     Rectangle {
         id: horizon
         x: 0
         y: root.horizonY
         width: root.width
         height: 2
-        color: pal.jadeGreen
+        color: root.jadeGreen
     }
 }

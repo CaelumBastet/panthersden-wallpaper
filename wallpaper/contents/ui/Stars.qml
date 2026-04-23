@@ -6,8 +6,7 @@ import QtQuick
 Item {
     id: starField
 
-    required property var pal
-    // How far down the screen stars are allowed (matches Sky.horizonFraction).
+    // How far down the screen stars are allowed (matches main.qml horizonFraction).
     property real horizonFraction: 0.7
     // Total star count.
     property int count: 90
