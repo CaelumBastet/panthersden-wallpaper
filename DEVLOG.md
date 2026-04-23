@@ -54,3 +54,27 @@ Append-only build log. Timestamped, terse, factual.
 **Sprite size sanity check** (1x, max dims): far clouds 16×{2,4}, mid clouds 36×9, near clouds 64×16. Stars 1–4 px. Weather 1–6 px. All well under any reasonable atlas budget.
 
 **Hit ⏸ PAUSE** for Caelum to review `tools/preview/sheet.png` and confirm aesthetic / decide on the silver-cloud flatness question.
+
+---
+
+## 2026-04-22 — Phase 2: Plasma scaffold + static scene
+
+**Decisions:**
+
+- **Plugin Id**: `org.bigcatos.panthersden`. Reverse-domain-ish under "BigcatOS" (the umbrella aesthetic family). Author field also "BigcatOS" — scrub-clean for any future public push, no Caelum-personal info baked in.
+- **Studied references**: `/usr/share/plasma/wallpapers/org.kde.haenau` for Plasma 6 wallpaper plugin shape (`WallpaperItem` from `org.kde.plasma.plasmoid`, `wallpaper.configuration.<key>` for config access), `org.kde.image` for `main.xml` kcfg conventions.
+- **Palette as a regular QtObject** in `ui/Palette.qml`, instantiated as `Palette { id: pal }` at the root and passed down via `required property var pal` on each subcomponent. Avoids the qmldir overhead of a real `pragma Singleton`. Mirror of `tools/palette.py` — kept in sync by hand for now (5 hex codes, low blast radius if they drift).
+- **Per-component layout instead of a monolithic main.qml** even at Phase 2: `Sky.qml`, `Stars.qml`, `GridFloor.qml`. Costs ~20 lines now, saves a refactor in Phase 3/4 when each gets time-of-day / animation logic.
+- **Stars deterministic from a hash**, not `Math.random()`. Layout is stable across reloads, which means the same screen size always renders the same star field — no flicker on re-paint. Phase 4 ambient flicker layers on top of stable positions.
+- **Grid floor is pure QML Canvas** with Bresenham `fillRect`-per-pixel line drawing — guarantees crisp 1px lines regardless of GPU smoothing. Vanishing point at top-center of the grid region (i.e. at the horizon). Spokes spread `2.2×` past the screen width so they exit through the side edges instead of all converging at the bottom — better depth read.
+- **Cloud scale = 4×** with `smooth: false` and `transformOrigin: TopLeft`. Per-element scaling rather than a global pixel-doubled viewport — simpler, lets stars stay at native 1×1 pixels (authentic point-lights).
+- **Horizon band drawn LAST** so it overlays both the sky bleed and the grid's top edge — clean seam.
+- **Config schema** ships now with `cycleDurationSeconds`, `enableAudio`, `weatherFrequency`, plus two debug toggles (`debugForcePhase`, `debugForceWeather`) so Phase 3/5 dev cycles don't need a schema migration.
+- **install.sh** uses `kpackagetool6 -t Plasma/Wallpaper --install / --upgrade`. Plain copy fallback if the tool is missing. Honors `XDG_DATA_HOME`, no hardcoded `/home/caelum`.
+
+**Verification:**
+- `metadata.json` parses as JSON; `main.xml` parses as XML.
+- `kpackagetool6 --install` reported success. 32 files in `~/.local/share/plasma/wallpapers/org.bigcatos.panthersden/`.
+- QML lint deferred (`qmllint6` not installed; `qt6-qtdeclarative-tools` not pulled in by base Qt6). Plasma will surface any QML errors in its journalctl logs when Caelum selects the wallpaper.
+
+**Hit ⏸ PAUSE** for Caelum to open System Settings → Wallpaper, select Panther's Den, and confirm the static night scene renders.

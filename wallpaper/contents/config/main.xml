@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+                          http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+
+  <kcfgfile name=""/>
+
+  <group name="General">
+
+    <entry name="cycleDurationSeconds" type="Int">
+      <label>Length of one full day/night cycle in seconds</label>
+      <tooltip>Default 1800 (30 minutes). Range 300 (5 min) to 86400 (24 h).</tooltip>
+      <default>1800</default>
+      <min>300</min>
+      <max>86400</max>
+    </entry>
+
+    <entry name="enableAudio" type="Bool">
+      <label>React to audio (Cava) — twinkle stars on peaks</label>
+      <default>true</default>
+    </entry>
+
+    <entry name="weatherFrequency" type="String">
+      <label>How often weather events happen</label>
+      <tooltip>One of: off, rare, normal, frequent.</tooltip>
+      <default>normal</default>
+    </entry>
+
+    <entry name="debugForceWeather" type="String">
+      <label>Force a specific weather event for debugging</label>
+      <tooltip>One of: "" (none), rain, snow, fog, lightning, aurora.</tooltip>
+      <default></default>
+    </entry>
+
+    <entry name="debugForcePhase" type="String">
+      <label>Force a specific time-of-day phase for debugging</label>
+      <tooltip>One of: "" (cycle normally), night, dawn, day, dusk.</tooltip>
+      <default></default>
+    </entry>
+
+  </group>
+</kcfg>

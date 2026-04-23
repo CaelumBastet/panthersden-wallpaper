@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "BigcatOS"
+            }
+        ],
+        "Description": "Pixel-art vaporwave animated wallpaper. Day/night CRT sky cycle, parallax pixel clouds, weather (rain, snow, fog, lightning, aurora), scrolling neon grid floor, and audio-reactive star twinkle via Cava. Part of the Panther's Den / BigcatOS aesthetic family.",
+        "EnabledByDefault": true,
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "org.bigcatos.panthersden",
+        "License": "GPL-3.0-or-later",
+        "Name": "Panther's Den",
+        "Version": "0.1.0"
+    }
+}

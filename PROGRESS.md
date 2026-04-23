@@ -19,10 +19,10 @@
 - [ ] ⏸ PAUSE — show Caelum scaled-up sprites, confirm aesthetic
 
 ## Phase 2: Plasma wallpaper scaffold + static scene
-- [ ] metadata.json — Plasma 6 schema
-- [ ] main.xml config (cycleDurationSeconds, enableAudio, weatherFrequency, etc.)
-- [ ] main.qml static night: black gradient, stars, one cloud, grid floor, horizon line
-- [ ] scripts/install.sh installs to ~/.local/share/plasma/wallpapers/
+- [x] metadata.json — Plasma 6 schema (Id `org.bigcatos.panthersden`, GPL-3.0-or-later, English-only metadata)
+- [x] main.xml config (cycleDurationSeconds, enableAudio, weatherFrequency, debugForceWeather, debugForcePhase)
+- [x] main.qml static night: Sky gradient + Stars (90 deterministic) + sample purple cloud + GridFloor + jade horizon band
+- [x] scripts/install.sh installs to ~/.local/share/plasma/wallpapers/ (uses kpackagetool6 if present, plain copy fallback)
 - [ ] Wallpaper appears in System Settings → Wallpaper → Type
 - [ ] Caelum selects it, sees static scene
 - [ ] ⏸ PAUSE — Caelum confirms static scene
