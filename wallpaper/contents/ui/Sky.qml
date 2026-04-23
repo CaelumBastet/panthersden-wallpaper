@@ -1,22 +1,22 @@
-// Static night sky gradient: deep AMOLED black at top, faint cool tint near
-// the bottom edge (which is the horizon when this is positioned by main.qml).
-// Phase 3 will animate the gradient stops across day/night phases.
+// Static night sky gradient. Caller positions and sizes this Rectangle;
+// the gradient stops are fractions of the Rectangle's own height, so as long
+// as the height is positive the gradient lays out correctly within it.
 //
-// `scene` is the root WallpaperItem and exposes the palette as readonly
-// `color` properties (amoledBlack, royalPurple, etc.).
+// Phase 3 will animate the stop colors across day/night phases. For Phase 2
+// the colors are hardcoded literals — no `scene.X` indirection (that pattern
+// silently broke before; see DEVLOG 2026-04-22 fix-up #2).
 import QtQuick
 
 Rectangle {
     id: sky
 
-    required property var scene
-
     gradient: Gradient {
-        GradientStop { position: 0.0;  color: sky.scene.amoledBlack }
-        GradientStop { position: 0.55; color: sky.scene.amoledBlack }
-        // faint purple bleed in the lower sky
-        GradientStop { position: 0.85; color: Qt.rgba(0.10, 0.04, 0.18, 1.0) }
-        // a cool-blue band right at the bottom edge (= horizon)
-        GradientStop { position: 1.0;  color: Qt.rgba(0.0, 0.18, 0.28, 1.0) }
+        // top half: pure AMOLED black
+        GradientStop { position: 0.0;  color: "#000000" }
+        GradientStop { position: 0.55; color: "#000000" }
+        // faint purple bleed into the lower sky
+        GradientStop { position: 0.85; color: "#190A2E" }
+        // cool-blue band at the bottom edge (= horizon)
+        GradientStop { position: 1.0;  color: "#002E47" }
     }
 }

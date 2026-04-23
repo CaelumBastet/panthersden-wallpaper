@@ -39,6 +39,11 @@ fi
 echo
 echo "Installed at: $DEST"
 echo
-echo "Next: System Settings → Wallpaper → Wallpaper Type → Panther's Den"
-echo "If it doesn't appear, close + reopen the wallpaper picker, or run:"
+echo "First-time setup:"
+echo "  System Settings → Wallpaper → Wallpaper Type → Panther's Den"
+echo
+echo "Re-installing after edits? plasmashell caches the wallpaper QML in"
+echo "memory and won't pick up changes from a re-install or re-apply alone."
+echo "Force a hot reload with:"
 echo "  systemctl --user restart plasma-plasmashell.service"
+echo "(panel blinks for a second; running apps + windows are unaffected)"

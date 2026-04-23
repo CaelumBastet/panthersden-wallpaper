@@ -22,10 +22,10 @@
 - [x] metadata.json — Plasma 6 schema (Id `org.bigcatos.panthersden`, GPL-3.0-or-later, English-only metadata)
 - [x] main.xml config (cycleDurationSeconds, enableAudio, weatherFrequency, debugForceWeather, debugForcePhase)
 - [x] main.qml static night: Sky gradient + Stars (90 deterministic) + sample purple cloud + GridFloor + jade horizon band
-- [x] scripts/install.sh installs to ~/.local/share/plasma/wallpapers/ (uses kpackagetool6 if present, plain copy fallback)
-- [ ] Wallpaper appears in System Settings → Wallpaper → Type
-- [ ] Caelum selects it, sees static scene
-- [ ] ⏸ PAUSE — Caelum confirms static scene
+- [x] scripts/install.sh installs to ~/.local/share/plasma/wallpapers/ (uses kpackagetool6 if present, plain copy fallback; output now warns about the plasmashell-restart hot-reload gotcha)
+- [x] Wallpaper appears in System Settings → Wallpaper → Type
+- [x] Caelum selects it, sees static scene (after `systemctl --user restart plasma-plasmashell.service`)
+- [x] ⏸ PAUSE — Caelum confirmed: jade horizon, AMOLED-black floor, sky/stars/cloud rendering correctly
 
 ## Phase 3: Day/night cycle
 - [ ] Cycle state machine (0.0 → 1.0 over configured duration)

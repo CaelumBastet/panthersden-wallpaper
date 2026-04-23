@@ -98,3 +98,20 @@ GridFloor.qml:36: TypeError: Cannot read property 'electricBlue' of undefined
 **Also done**: deleted `GridFloor.qml` and replaced the bottom-30% region with a solid AMOLED-black `Rectangle`, since Caelum prefers the look without the Tron grid. Jade horizon band remains as the seam between sky and floor.
 
 **Files changed**: rewrote `main.qml`, `Sky.qml`, `Stars.qml`; deleted `Palette.qml`, `GridFloor.qml`. `kpackagetool6 --upgrade` correctly removed the deleted files from the install dir.
+
+---
+
+## 2026-04-22 — Phase 2 fix-up #2: hot-reload gotcha + final hardcoded-color rewrite
+
+**Caelum re-tested** after the palette inlining fix and reported the same broken state — white horizon, blue extending below it. Re-selecting the wallpaper (even toggling to a different one and back, then re-applying) did not pick up the new code.
+
+**Diagnosis**: `kpackagetool6 -t Plasma/Wallpaper --upgrade` writes the new files correctly (verified by `cat`-ing the installed `main.qml`), but plasmashell caches the compiled wallpaper QML in memory and won't reload an already-loaded plugin. There is no on-disk `~/.cache/qmlcache/` to clear; the cache is in the running plasmashell process itself.
+
+**Fix**:
+1. Rewrote `main.qml` and `Sky.qml` with **hardcoded hex literals everywhere** for the visible Phase 2 bindings — no `root.X` indirection at all. The 5 palette anchors stay declared on `root` for Phase 3+ to grow into, but no Phase 2 binding goes through them, so the visible scene survives even if WallpaperItem is silently dropping custom property reads (still the working theory; we'll re-test the indirection in Phase 3 once we have a hot-reload helper).
+2. Switched to anchors throughout (`anchors.top: sky.bottom` etc.) instead of computed `root.horizonY` properties — single source of truth (`sky.bottom`) for the horizon position.
+3. Caelum ran `systemctl --user restart plasma-plasmashell.service` and the new code took. Jade horizon, AMOLED-black floor, sky/stars/cloud correctly placed in the upper 70%.
+
+**Process change**: updated `install.sh`'s closing hint to spell out the hot-reload requirement (instead of presenting it as an "if it doesn't appear" fallback). The canonical `scripts/dev-reload.sh` lands in Phase 7; until then, manually run the restart after every reinstall.
+
+**Phase 2 closed.**
