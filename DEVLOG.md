@@ -137,3 +137,55 @@ GridFloor.qml:36: TypeError: Cannot read property 'electricBlue' of undefined
 - Caelum watched the cycle transition into day, then back to night. Colors good. Cloud bright at day, dim at night. No QML errors in journalctl.
 
 **Phase 3 closed.** `_devCycleDurationOverride` reset to 0 — wallpaper now uses the kcfg default of 1800 s (30 min) until config UI ships in Phase 8.
+
+---
+
+## 2026-04-22 — Phase 4: passive motion (IN PROGRESS — paused for the night)
+
+### What works
+
+- **Stars ambient flicker** (Stars.qml): per-star `SequentialAnimation on opacity` with deterministic per-star period (0.8 s – 2.6 s) and dim point (0.30 – 0.65 → cranked from initial 0.55 – 0.80 per Caelum). InOutSine easing. Multiplies cleanly with the master phase-driven opacity. Confirmed visible.
+- **ShootingStars + ShootingStar** (ShootingStars.qml + ShootingStar.qml): random-color streaks (electric blue / silver white / jade green / royal purple — Caelum's spec override for pizzazz) firing on a randomized timer during night phases. Trail of 6 small `Rectangle` segments lagging the head along a straight start→end vector via shared `progress` 0..1. Per-fire random angle (30°–60°), random direction, random duration (400–800 ms). Confirmed visible.
+- **Day/night cycle** continues to drive Stars / cloud opacity correctly through transitions.
+- `_devCycleDurationOverride = 60` is in main.qml for testing; reset to 0 before Phase 4 closes.
+
+### What's broken — cloud parallax (Clouds.qml + CloudLayer.qml)
+
+**Symptom**: zero `Repeater` delegate clouds render. Hardcoded `Image` children of CloudLayer (added as a sanity check) DO render with the same `Qt.resolvedUrl` source pattern. The on-screen Text overlay confirms each layer has valid dimensions: `W=2560 H=1007 cycleDist=2960 count=8/6/4`. Faint tint backdrops also render. So:
+
+- ✅ CloudLayer instantiates (3 instances visible via tints + text)
+- ✅ Layers have correct geometry
+- ✅ `layer.tier` and `layer.baseColor` resolve (hardcoded clouds use them, render the right sprites)
+- ✅ `Qt.resolvedUrl(...)` works for cloud paths
+- ❌ Repeater delegates render zero `Image` items
+
+**What's been tried**:
+1. Switched cloud x math from baked-in `to: cycleDistance` (NumberAnimation `to:` only evaluates at start, locking in stale `layer.width=0` value) to normalized `scrollNorm` 0..1 with `cycleDistance` re-read fresh per cloud each frame. Did not fix.
+2. Wrapped source URL in `Qt.resolvedUrl()` explicitly in case dynamically-constructed strings don't auto-resolve relative URLs in Repeater scope. Did not fix.
+3. Added `required property int index` to the delegate (Qt 6 deprecates implicit context property propagation into delegates, especially in newer minor versions). Did not fix.
+4. Verified plasmashell logs: `console.log()` from QML wallpapers does NOT flow to `journalctl` (likely needs `QT_LOGGING_RULES="qml.debug=true"` env var on the plasmashell systemd user unit). Switched to visual debugging — on-screen `Text` element shows live property values, tinted `Rectangle` backdrops show layer bounds. This pattern works and should be the default debug approach for Plasma wallpaper QML going forward.
+
+**Hot-reload reminder confirmed**: `systemctl --user restart plasma-plasmashell.service` is required after every reinstall to flush plasmashell's in-memory QML cache. Re-selecting the wallpaper does not work. Plasma sometimes crashes ungracefully during restart but comes back up running the new code.
+
+### Tomorrow — debug plan in priority order
+
+1. **Replace the delegate with a trivial colored Rectangle** (no Image, no index, hardcoded color): does the Repeater instantiate ANY delegate at all? If no rectangles, the Repeater itself is failing.
+2. Add `Component.onCompleted: console.log("Repeater built", count)` on the Repeater (and a Text overlay showing the same count, since console.log doesn't flow). If count is wrong, the model isn't reading.
+3. Try `model: 3` with a fully hardcoded source path in the delegate (no concatenation at all). If those render, the issue is in the dynamic source URL or `index` propagation.
+4. If steps 1–3 still fail: bypass Repeater entirely — instantiate clouds via `Component.createObject` in a JS loop in `Component.onCompleted`. This avoids whatever quirky Repeater-in-Plasma-WallpaperItem interaction is biting us.
+5. As a fallback if nothing else works: hardcode N Image instances per layer. Less elegant but ships a working parallax field.
+
+### Cleanup checklist when clouds render
+
+- [ ] Strip "DIAGNOSTIC AIDS" block from CloudLayer.qml (tint Rectangle, Text overlay, hardcoded sanity Image)
+- [ ] Strip the diagnostic cloud + `Component.onCompleted` log from Clouds.qml
+- [ ] Reset `_devCycleDurationOverride` to 0 in main.qml
+- [ ] Drop `spawnIntervalMin/Max` overrides on `ShootingStars` in main.qml so spec defaults (30 s / 120 s) take over
+- [ ] Re-test with full-cycle (30 min) and standard shooting star cadence
+- [ ] Commit Phase 4 properly (this WIP commit will be in history but the next one closes the phase)
+
+### Repo state at pause
+
+- 6 commits on main; this WIP commit will be the 7th
+- Phase 4 in-progress; clouds broken; stars + shooting stars working; day/night cycle working
+- Wallpaper currently installed and running with diagnostic aids visible on screen — Caelum can switch to a different wallpaper for the night if the loud overlay is annoying.
