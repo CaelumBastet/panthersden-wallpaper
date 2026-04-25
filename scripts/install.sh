@@ -66,16 +66,26 @@ DROPIN
     echo "Audio bridge installed at: $AUDIO_DEST"
     echo "Systemd units installed at: $SYSTEMD_DEST"
     echo "Plasmashell drop-in:        $PLASMA_DROPIN/panthersden-qml-xhr.conf"
+
+    # Enable + start the audio services. Idempotent — safe on reinstalls
+    # (does nothing if already enabled and running). Skipped if cava
+    # itself isn't on PATH so we don't leave a failing service enabled.
+    if command -v cava >/dev/null 2>&1; then
+        systemctl --user enable --now panthersden-cava.service panthersden-audio-bridge.service
+        echo "Audio services enabled and running."
+    else
+        echo
+        echo "warning: cava not found on PATH — install it (e.g. 'sudo dnf install cava')"
+        echo "         then run: systemctl --user enable --now panthersden-cava.service panthersden-audio-bridge.service"
+    fi
 fi
 
 echo
-echo "First-time setup:"
+echo "Next steps:"
 echo "  1. System Settings → Wallpaper → Wallpaper Type → Panther's Den"
-echo "  2. (For audio reactivity) enable + start the audio bridge:"
-echo "       systemctl --user enable --now panthersden-audio-bridge.service panthersden-cava.service"
+echo "  2. Restart plasmashell to pick up the QML and the XHR drop-in:"
+echo "       systemctl --user restart plasma-plasmashell.service"
+echo "     (panel blinks for a second; running apps + windows are unaffected)"
 echo
-echo "Re-installing after edits? plasmashell caches the wallpaper QML in"
-echo "memory and won't pick up changes from a re-install or re-apply alone."
-echo "Force a hot reload with:"
-echo "  systemctl --user restart plasma-plasmashell.service"
-echo "(panel blinks for a second; running apps + windows are unaffected)"
+echo "For repeated dev iteration, use scripts/dev-reload.sh — it reinstalls"
+echo "and restarts plasmashell in one shot."

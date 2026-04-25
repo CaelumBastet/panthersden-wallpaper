@@ -67,11 +67,11 @@
 - [x] ⏸ PAUSE — Caelum confirmed reactivity, visualizer, and asked for the visualizer mirroring tweak; all signed off
 
 ## Phase 7: Install/uninstall/dev scripts
-- [ ] scripts/install.sh installs wallpaper + service, enables service
-- [ ] scripts/uninstall.sh removes everything
-- [ ] scripts/dev-reload.sh reinstalls + restarts plasmashell
-- [ ] End-to-end tested on clean session
-- [ ] ⏸ PAUSE — Caelum runs uninstall then install, confirms clean state
+- [x] `scripts/install.sh` installs wallpaper + audio bridge + systemd units + plasmashell drop-in; auto-enables and starts the cava + bridge services (idempotent; skips enable if cava isn't on PATH)
+- [x] `scripts/uninstall.sh` reverses everything install.sh did — stops/disables services, removes unit files, removes the plasmashell drop-in (and rmdirs the empty drop-in directory), removes the audio bridge install dir, removes the generated cava config, removes runtime fifo + intensity file, removes the wallpaper plugin via kpackagetool6
+- [x] `scripts/dev-reload.sh` calls install.sh then restarts plasmashell — one-shot for QML iteration
+- [x] End-to-end tested on clean session — uninstall left zero residue (verified file-by-file), reinstall restored everything (services active, intensity flowing), plasmashell auto-restored Panther's Den as the active wallpaper after dev-reload
+- [x] ⏸ PAUSE — Caelum confirmed clean state after the round-trip
 
 ## Phase 8: Polish and docs
 - [ ] README with screenshots (Caelum provides), install, troubleshooting

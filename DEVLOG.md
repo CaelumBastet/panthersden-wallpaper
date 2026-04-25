@@ -275,3 +275,17 @@ Per Caelum's earlier "no C++ bridge" call, the cava-to-QML adapter is a Python s
 **Palette flexibility note:** the visualizer is the first place we *interpolate* between palette anchors rather than only using them as discrete fills. This stays in-spirit with the strict 5-color rule (no off-palette anchors introduced) while letting the color sweep be smooth. Aurora's gradients (Phase 5) were the prior precedent for smooth color blends in atmospheric overlays.
 
 **Phase 6 closed.** Audio reactivity end-to-end, plus the visualizer bonus. Stars + visualizer both honor the `enableAudio` kcfg toggle. Next: Phase 7 (install/uninstall/dev scripts) — install.sh has grown a lot, time to factor out a proper uninstall counterpart and a dev-reload helper.
+
+---
+
+## 2026-04-24 — Phase 7: install / uninstall / dev-reload scripts
+
+**install.sh** got two upgrades: it now auto-enables and starts the cava + audio-bridge services (`systemctl --user enable --now …`, idempotent so reinstalls are no-ops if everything's already running), and it skips the enable step if `cava` isn't on PATH (so we don't leave a failing service unit enabled on a machine that hasn't installed the package). The "next steps" output dropped the manual systemctl line and added a pointer to dev-reload.sh for iteration.
+
+**uninstall.sh** is a comprehensive cleanup: stops + disables the two audio services, removes their unit files, removes the plasmashell QML-XHR drop-in (and `rmdir`s the now-empty drop-in directory), removes the audio bridge install dir, removes the generated `~/.config/cava/panthersden.conf`, removes the runtime fifo + intensity file in `$XDG_RUNTIME_DIR`, and uninstalls the wallpaper plugin via `kpackagetool6 --remove`. Touches only the user's `$HOME` — no sudo. Explicitly leaves cava itself, the kcfg-stored wallpaper preferences, and the repo alone.
+
+**dev-reload.sh** is a thin wrapper: install.sh, then `systemctl --user restart plasma-plasmashell.service`, plus a brief settle. Use this whenever iterating on QML — install.sh on its own deliberately doesn't touch plasmashell so end-user installs don't blink the panel unexpectedly.
+
+**End-to-end test** (Caelum's run): inventoried pre-state (wallpaper plugin, audio bridge dir, 2 unit files, plasmashell drop-in, generated cava config, 2 runtime files, both services active). One catch caught pre-test: the manual drop-in I created earlier in Phase 6 was named `qml-xhr-file-read.conf` while install.sh writes `panthersden-qml-xhr.conf` — uninstall.sh would have orphaned the old file. Renamed it to the canonical name before the test. Then ran uninstall.sh: every file removed, every service inactive + not-found, the empty drop-in directory `rmdir`'d. Ran dev-reload.sh: every file restored, services active, intensity flowing, plasmashell auto-restored Panther's Den as the active wallpaper without a manual System Settings click. **Lesson: when you create an ad-hoc artifact mid-session, rename it to the install.sh-canonical path immediately — otherwise the uninstall path won't match.**
+
+**Phase 7 closed.** Repo is now installable and removable cleanly via the scripts. Next: Phase 8 (README polish + screenshots + final personal-info scrub for optional public push).
