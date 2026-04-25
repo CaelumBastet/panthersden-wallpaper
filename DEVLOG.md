@@ -189,3 +189,32 @@ GridFloor.qml:36: TypeError: Cannot read property 'electricBlue' of undefined
 - 6 commits on main; this WIP commit will be the 7th
 - Phase 4 in-progress; clouds broken; stars + shooting stars working; day/night cycle working
 - Wallpaper currently installed and running with diagnostic aids visible on screen — Caelum can switch to a different wallpaper for the night if the loud overlay is annoying.
+
+---
+
+## 2026-04-24 — Phase 4 close: Repeater delegates + ComponentBehavior gotcha
+
+**Root cause of yesterday's broken cloud parallax**: in Qt 6, `Component`-instantiated delegates (Repeater, ListView, Loader, etc.) do NOT bind to the enclosing document's id scope by default. References inside the delegate to ids declared in the surrounding `.qml` file (in our case `layer`, the id of the CloudLayer's root Item) silently resolve to `undefined`. The delegate still builds — `index` and `parent` work because they're context-injected — but every binding that goes through `layer.<X>` evaluates to `undefined`, and since `undefined === "far"` is `false`, ternaries collapse to the else branch.
+
+**Fix**: one line at the top of `CloudLayer.qml`:
+```qml
+pragma ComponentBehavior: Bound
+```
+With this pragma, ids declared in the document scope (`layer`) become reachable from inside Repeater delegates.
+
+**How we found it**: per yesterday's debug plan, step 1 — replaced the Image delegate with a trivial Rectangle whose color and y depended on `layer.tier`. The Repeater built the right number of delegates (counts 8 / 6 / 4 confirmed via on-screen Text overlay), but every rectangle rendered as the *near* color (magenta) at the *near* y position (170 px), stacked on the 8 distinct x positions from `x = 100 + index * 90`. That pattern only fits if `layer.tier === "far"` and `layer.tier === "mid"` were both `false` — i.e. `layer.tier` was undefined — sending every delegate to the else branch. Adding the pragma immediately split the rectangles into yellow / cyan / magenta rows at three distinct y values, confirming the diagnosis. Restored the Image delegate with no further changes; clouds rendered.
+
+**Why we didn't catch this earlier**: the Repeater itself can read `layer.cloudCount` (binding lives on the Repeater, in document scope) — that's what produced the correct 8 / 6 / 4 counts and made it look like the model was wired up fine. The scope problem only kicks in for bindings *inside* the delegate. And it fails silently — no QML error, no journalctl warning — because `undefined` is a perfectly valid evaluation result.
+
+**Process win**: visual debugging via on-screen Text overlays + tinted Rectangle backdrops + bright-color Rectangle delegates worked beautifully when console.log doesn't flow to journalctl. This is now the default tactic for Plasma wallpaper QML debugging.
+
+**Cleanup performed**:
+- Stripped DIAGNOSTIC AIDS block from `CloudLayer.qml` (tint Rectangle, geometry Text, hardcoded sanity Image, `Component.onCompleted` log).
+- Stripped diagnostic cloud + `Component.onCompleted` from `Clouds.qml`.
+- Reset `_devCycleDurationOverride` from 60 → 0 in `main.qml` (production cycle = kcfg default 1800 s = 30 min).
+- Dropped `spawnIntervalMin/Max` overrides on `ShootingStars` so spec defaults (30 s / 120 s) apply.
+- Kept the multi-paragraph pragma comment in `CloudLayer.qml` — this gotcha cost a session, future-us deserves the warning.
+
+**Caelum's QA**: confirmed clouds scrolling, three speeds visible, parallax good. Stars + horizon unchanged. Brief follow-up question about perceived speed inversion (mid+far feeling faster than near) — explained as a perception bias from cloud-count asymmetry (8 small clouds doing tiny motions feel "busier" than 4 large ones doing big sweeps). Spec values (6 / 14 / 28 px/sec) retained.
+
+**Phase 4 closed.** Stars + shooting stars + day-night cycle + cloud parallax all working. Next: Phase 5 (weather system).

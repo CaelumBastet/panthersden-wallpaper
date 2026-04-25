@@ -36,22 +36,12 @@
 - [x] Configurable duration works (test with 1-min fast cycle for debug) — confirmed via `_devCycleDurationOverride = 60`; reads `configuration.cycleDurationSeconds` (kcfg default 1800)
 - [x] ⏸ PAUSE — Caelum watched 1-minute cycle, confirmed: colors good, cloud bright→dim, no QML errors
 
-## Phase 4: Passive motion (IN PROGRESS — paused 2026-04-22 night)
-- [~] Clouds parallax-scroll horizontally across 3 layers — **BROKEN, Repeater delegates not rendering. See DEVLOG 2026-04-22 Phase 4 entry.**
+## Phase 4: Passive motion
+- [x] Clouds parallax-scroll horizontally across 3 layers — fixed by `pragma ComponentBehavior: Bound` on CloudLayer.qml so Repeater delegates can resolve enclosing-scope ids (`layer.tier` etc.). See DEVLOG 2026-04-24 Phase 4 close entry.
 - [x] ~~Grid scrolls toward viewer~~ — N/A (grid removed in Phase 2)
 - [x] Ambient star flicker (non-audio) — per-star SequentialAnimation, swing 0.30..0.95, period 0.8–2.6 s, deterministic per-star phase
-- [x] Shooting stars at random intervals, animate, fade — random color from 4 visible palette anchors per Caelum's spec override; dev cadence 5–18 s (spec calls for 30 s – 2 min, restored before commit)
-- [ ] ⏸ PAUSE — Caelum confirms motion (pending: clouds)
-
-**Diagnostic cruft currently in `CloudLayer.qml` (strip after clouds render):**
-- Faint per-tier tinted `Rectangle` backdrops (red/green/blue at 0x1A alpha)
-- On-screen `Text` overlay showing each layer's W/H/cycleDistance/count
-- One hardcoded sanity `Image` per layer at fixed x/y=200
-- One hardcoded diagnostic cloud in `Clouds.qml` (top-left, z=99)
-
-**Dev override values to revert before Phase 4 closes:**
-- `_devCycleDurationOverride = 60` → reset to `0`
-- `ShootingStars { spawnIntervalMin: 5000; spawnIntervalMax: 18000 }` → drop to use defaults (30 000 / 120 000)
+- [x] Shooting stars at random intervals, animate, fade — random color from 4 visible palette anchors per Caelum's spec override; spec cadence (30 s – 2 min) restored
+- [x] ⏸ PAUSE — Caelum confirmed parallax cloud field looks good
 
 ## Phase 5: Weather system
 - [ ] Weather state machine (idle → event → cleanup → idle)

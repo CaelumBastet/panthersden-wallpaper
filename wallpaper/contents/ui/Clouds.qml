@@ -26,29 +26,6 @@ Item {
     opacity: _cloudOpacity(cyclePhase)
     visible: opacity > 0.01
 
-    Component.onCompleted: {
-        console.log("Clouds onCompleted: width=" + width + " height=" + height +
-                    " opacity=" + opacity + " cyclePhase=" + cyclePhase)
-    }
-
-    // DIAGNOSTIC: a hardcoded test cloud at fixed position. If the Repeater-driven
-    // CloudLayers fail but THIS shows, the issue is inside CloudLayer. If THIS
-    // also fails to show, the issue is at Clouds container level (geometry, opacity,
-    // z-order, etc.). Remove once the parallax field renders correctly.
-    Image {
-        id: diagnosticCloud
-        source: Qt.resolvedUrl("../images/clouds/cloud_near_purple_1.png")
-        x: 100
-        y: Math.floor(parent.height * 0.10)
-        scale: 5
-        transformOrigin: Item.TopLeft
-        smooth: false
-        mipmap: false
-        z: 99
-        onStatusChanged: console.log("diagnosticCloud status=" + status + " source=" + source +
-                                     " sourceSize=" + sourceSize.width + "x" + sourceSize.height)
-    }
-
     // Far — silver, slowest, smallest, highest in the sky.
     CloudLayer {
         anchors.fill: parent

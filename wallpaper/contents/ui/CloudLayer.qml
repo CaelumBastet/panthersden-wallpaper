@@ -11,6 +11,15 @@
 //
 // Animation only starts once layer.width > 0, so duration reflects the real
 // per-loop distance from the very first loop.
+//
+// Qt 6 gotcha: Component-instantiated delegates (Repeater, ListView, etc.)
+// do NOT bind to the enclosing document's id scope by default. Without
+// `pragma ComponentBehavior: Bound`, references like `layer.tier` from
+// inside a Repeater delegate silently resolve to undefined — the delegate
+// builds, but every property bound through `layer.X` collapses to the else
+// branch / NaN. The pragma below makes ids in this file (e.g. `layer`)
+// available to delegate bindings.
+pragma ComponentBehavior: Bound
 import QtQuick
 
 Item {
@@ -57,56 +66,14 @@ Item {
         running: layer.width > 0
     }
 
-    // ---- DIAGNOSTIC AIDS — REMOVE AFTER PHASE 4 CLOUDS RENDER ----
-    // Faint tint backdrop — confirms layer has geometry without drowning the scene.
-    Rectangle {
-        anchors.fill: parent
-        color: layer.tier === "far"  ? "#1AFF0000"
-             : layer.tier === "mid"  ? "#1A00FF00"
-             :                          "#1A0000FF"
-        z: -1
-    }
-    // Live geometry readout per layer — `Text` element on top so we can
-    // SEE layer.width / layer.height in the live wallpaper.
-    Text {
-        text: "tier=" + layer.tier
-            + " baseColor=" + layer.baseColor
-            + " W=" + layer.width
-            + " H=" + layer.height
-            + " cycleDist=" + layer.cycleDistance
-            + " count=" + layer.cloudCount
-        color: "white"
-        font.pixelSize: 18
-        x: 10
-        y: layer.tier === "far" ? 250 : (layer.tier === "mid" ? 280 : 310)
-        z: 100
-    }
-    // Hardcoded sanity cloud — fixed position, no Repeater, single Image.
-    Image {
-        source: Qt.resolvedUrl("../images/clouds/cloud_" + layer.tier + "_" + layer.baseColor + "_0.png")
-        x: 50 + (layer.tier === "mid" ? 200 : (layer.tier === "near" ? 400 : 0))
-        y: 200
-        scale: layer.spriteScale
-        transformOrigin: Item.TopLeft
-        smooth: false
-        mipmap: false
-        z: 50
-    }
-    // ---- END DIAGNOSTIC AIDS ----
-
     Repeater {
         model: layer.cloudCount
         delegate: Image {
             id: cloud
 
-            // Qt 6 Repeater delegates: `index` is NOT auto-scoped — must be
-            // received via `required property` or all bindings using `index`
-            // silently get undefined → NaN → Image fails to load → no render.
             required property int index
 
             property int variant: index % 3
-            // Use Qt.resolvedUrl() explicitly — relative-string sources sometimes
-            // fail to resolve when constructed dynamically inside a Repeater delegate.
             source: Qt.resolvedUrl("../images/clouds/cloud_" + layer.tier + "_" + layer.baseColor + "_" + variant + ".png")
 
             scale: layer.spriteScale
@@ -118,25 +85,6 @@ Item {
             readonly property real combinedNorm: ((baseOffsetNorm + layer.scrollNorm) % 1.0 + 1.0) % 1.0
             x: layer.width - combinedNorm * layer.cycleDistance
             y: Math.floor(layer.height * (layer.yMin + (layer.yMax - layer.yMin) * layer._rand01(layer.seed + index * 53 + 7)))
-
-            // Diagnostic: log status changes + first-cloud geometry on first load.
-            onStatusChanged: {
-                if (status === Image.Error) {
-                    console.warn("CloudLayer[" + layer.tier + "/" + layer.baseColor + "] Image FAILED to load:", source)
-                } else if (status === Image.Ready && index === 0) {
-                    console.log("CloudLayer[" + layer.tier + "/" + layer.baseColor + "] cloud[0] ready: source=" + source +
-                                " sourceSize=" + sourceSize.width + "x" + sourceSize.height +
-                                " x=" + x + " y=" + y +
-                                " layer=" + layer.width + "x" + layer.height +
-                                " cycleDist=" + layer.cycleDistance)
-                }
-            }
         }
-    }
-
-    Component.onCompleted: {
-        console.log("CloudLayer[" + tier + "/" + baseColor + "] onCompleted:" +
-                    " width=" + width + " height=" + height +
-                    " cycleDistance=" + cycleDistance + " scrollPxPerSec=" + scrollPxPerSec)
     }
 }

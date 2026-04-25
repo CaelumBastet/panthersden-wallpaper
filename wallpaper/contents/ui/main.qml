@@ -39,9 +39,9 @@ WallpaperItem {
     property real cyclePhase: 0.0
 
     // Dev override — non-zero forces a fast cycle regardless of kcfg setting.
-    // 60 = 1-minute cycle for Phase 4 PAUSE testing. RESET TO 0 BEFORE PHASE
-    // 4 CLOSES so production uses the kcfg default of 1800 s (30 min).
-    readonly property int _devCycleDurationOverride: 60
+    // Set to a small value (e.g. 60 = 1-minute) for fast iteration; leave at
+    // 0 in committed code so production uses the kcfg default of 1800 s (30 min).
+    readonly property int _devCycleDurationOverride: 0
 
     readonly property int cycleDurationSeconds: {
         if (_devCycleDurationOverride > 0) return _devCycleDurationOverride
@@ -108,15 +108,13 @@ WallpaperItem {
         cyclePhase: root.cyclePhase
     }
 
-    // Random-color shooting star spawner. Night-only. Spawn cadence below is
-    // dev-tuned (5–18 s) for the Phase 4 PAUSE; spec values (30 s – 2 min)
-    // restore via spawnIntervalMin/Max overrides — RESET BEFORE PHASE 4 CLOSES.
+    // Random-color shooting star spawner. Night-only. Spec cadence (30 s – 2 min)
+    // is the default in ShootingStars.qml; override spawnIntervalMin/Max here
+    // for faster dev iteration when needed.
     ShootingStars {
         id: shooters
         anchors.fill: parent
         cyclePhase: root.cyclePhase
-        spawnIntervalMin: 5000
-        spawnIntervalMax: 18000
     }
 
     Rectangle {
