@@ -36,11 +36,43 @@ else
     cp -r "$SRC/metadata.json" "$SRC/contents" "$DEST/"
 fi
 
-echo
 echo "Installed at: $DEST"
+
+# ----- Phase 6: audio bridge (cava + python sidecar + systemd units) -----
+
+AUDIO_DEST="$HOME/.local/share/panthersden-wallpaper"
+SYSTEMD_DEST="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+
+if [[ -f "$REPO_ROOT/tools/panthersden-audio-bridge.py" ]]; then
+    mkdir -p "$AUDIO_DEST" "$SYSTEMD_DEST"
+    install -m 0755 "$REPO_ROOT/tools/panthersden-audio-bridge.py" "$AUDIO_DEST/"
+    install -m 0644 "$REPO_ROOT/tools/cava-config.conf"            "$AUDIO_DEST/"
+    install -m 0644 "$REPO_ROOT/systemd/panthersden-cava.service"         "$SYSTEMD_DEST/"
+    install -m 0644 "$REPO_ROOT/systemd/panthersden-audio-bridge.service" "$SYSTEMD_DEST/"
+
+    # Plasmashell drop-in: QML XMLHttpRequest blocks local file reads by
+    # default. AudioReader polls the bridge's intensity file via XHR, so
+    # plasmashell needs QML_XHR_ALLOW_FILE_READ=1 in its environment.
+    PLASMA_DROPIN="$SYSTEMD_DEST/plasma-plasmashell.service.d"
+    mkdir -p "$PLASMA_DROPIN"
+    cat > "$PLASMA_DROPIN/panthersden-qml-xhr.conf" <<'DROPIN'
+# Allow QML XMLHttpRequest to read local files (Panther's Den wallpaper
+# audio bridge polls $XDG_RUNTIME_DIR/panthersden-intensity via XHR).
+[Service]
+Environment=QML_XHR_ALLOW_FILE_READ=1
+DROPIN
+
+    systemctl --user daemon-reload
+    echo "Audio bridge installed at: $AUDIO_DEST"
+    echo "Systemd units installed at: $SYSTEMD_DEST"
+    echo "Plasmashell drop-in:        $PLASMA_DROPIN/panthersden-qml-xhr.conf"
+fi
+
 echo
 echo "First-time setup:"
-echo "  System Settings → Wallpaper → Wallpaper Type → Panther's Den"
+echo "  1. System Settings → Wallpaper → Wallpaper Type → Panther's Den"
+echo "  2. (For audio reactivity) enable + start the audio bridge:"
+echo "       systemctl --user enable --now panthersden-audio-bridge.service panthersden-cava.service"
 echo
 echo "Re-installing after edits? plasmashell caches the wallpaper QML in"
 echo "memory and won't pick up changes from a re-install or re-apply alone."

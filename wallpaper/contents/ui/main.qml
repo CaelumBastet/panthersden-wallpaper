@@ -119,12 +119,25 @@ WallpaperItem {
         cyclePhase: root.cyclePhase
     }
 
+    // Audio bridge — Cava → Python sidecar → file → AudioReader. When
+    // disabled, intensity stays 0 and peak stays false (graceful no-op).
+    AudioReader {
+        id: audio
+        enabled: {
+            const v = configuration.enableAudio
+            return v === undefined ? true : v
+        }
+    }
+
     Stars {
         id: stars
         anchors.fill: parent
         horizonFraction: root.horizonFraction
         count: 90
         cyclePhase: root.cyclePhase
+        // Gate audio reactivity to night phases — twinkle on a daytime sky
+        // would just look like sprite glitches since stars are invisible.
+        audioPeak: audio.peak && (root.cyclePhase < 0.20 || root.cyclePhase > 0.80)
     }
 
     // Random-color shooting star spawner. Night-only. Spec cadence (30 s – 2 min)
@@ -154,6 +167,20 @@ WallpaperItem {
         anchors.top: sky.bottom
         anchors.bottom: parent.bottom
         color: "#000000"
+    }
+
+    // Mirrored EQ visualizer in the floor band — only visible when audio
+    // is actually playing (smoothed activity threshold inside Visualizer).
+    Visualizer {
+        id: visualizer
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: floor.top
+        anchors.bottom: parent.bottom
+        anchors.topMargin: 20
+        anchors.bottomMargin: 20
+        bars: audio.bars
+        z: 6
     }
 
     Rectangle {

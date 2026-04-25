@@ -242,3 +242,36 @@ With this pragma, ids declared in the document scope (`layer`) become reachable 
 **Scheduler calibration:** spec default was 5–15 min between events ("normal"); Caelum called for 30–40 min. Shifted the whole ladder: rare 60–90 min, normal 30–40 min, frequent 10–20 min. Gives a calmer baseline — weather feels like punctuation, not the dominant thing happening.
 
 **Phase 5 closed.** All 5 renderers working, scheduler active in production, aurora night-gated. Next: Phase 6 (Cava audio reactivity).
+
+---
+
+## 2026-04-24 — Phase 6: Cava audio reactivity (+ visualizer bonus)
+
+**Pipeline:**
+
+```
+PipeWire → cava (raw 8-bit binary, 32 bars, 60 fps)
+        → fifo at $XDG_RUNTIME_DIR/panthersden-cava
+        → Python bridge (panthersden-audio-bridge.py)
+        → atomic tmp+rename to $XDG_RUNTIME_DIR/panthersden-intensity
+        → QML AudioReader (XHR poll @ 30 fps)
+        → intensity / peak / bars properties exposed to scene
+```
+
+Per Caelum's earlier "no C++ bridge" call, the cava-to-QML adapter is a Python sidecar (~80 LOC). Wrote intensity AND bars in one file as a single comma-separated line: `intensity,bar1,bar2,…,bar32\n` — minimizes file I/O and keeps the snapshot atomic across both consumers (Stars peak detector + Visualizer).
+
+**Two systemd user units:** `panthersden-cava.service` runs cava (with `ExecStartPre` substituting the live UID into `cava-config.conf` because cava can't expand `$XDG_RUNTIME_DIR` itself), `panthersden-audio-bridge.service` runs the Python sidecar. Both `Restart=on-failure`, both started by `install.sh` instructions. Bridge survives cava restarts by re-opening the fifo in an outer loop.
+
+**Stars audio reactivity:** Added an `audioPeak` boolean property to Stars.qml. Per project memory, on peaks every star briefly swaps to the 4×4 "twinkle plus" sprite instead of brightening — more visual pop without extra CPU. Edge-triggered with hysteresis in AudioReader (rise threshold 0.50, fall 0.30, hold 250 ms) so peaks fire on the leading edge of each beat and the swap returns to normal between hits. Gated by cyclePhase in main.qml — day-time peaks don't fire (stars are invisible anyway, the swap would just be wasted work).
+
+**Two new gotchas pinned:**
+
+1. **Plasma 6 QML XHR blocks `file://` reads by default.** The first plasmashell restart after AudioReader landed produced a flood of `XMLHttpRequest: Using GET on a local file is disabled by default. Set QML_XHR_ALLOW_FILE_READ to 1 to enable this feature.` warnings and the wallpaper had no reactivity. Fix: a systemd user drop-in at `~/.config/systemd/user/plasma-plasmashell.service.d/panthersden-qml-xhr.conf` setting `Environment=QML_XHR_ALLOW_FILE_READ=1`. install.sh now writes this file as part of the audio-bridge install path so future reinstalls don't lose reactivity. Verified the env reaches the running plasmashell process via `/proc/<pid>/environ`.
+
+2. **Path resolution from QML.** Wanted to avoid hardcoding `/run/user/1000/...` (UID-specific). Used `StandardPaths.writableLocation(StandardPaths.RuntimeLocation)` from the `QtCore` module — returns the right `file:///run/user/<uid>` URL for the current user. Works fine in Plasma 6 wallpaper QML.
+
+**Visualizer bonus.** Mid-phase Caelum asked for an oscilloscope-style visualizer in the floor band. Asked two clarifying questions before building (palette discipline + visualizer style); answers were "hybrid" (palette anchors with smooth interpolation between them, no true rainbow) and "mirrored bars" (both halves symmetric, the classic butterfly EQ). Built `Visualizer.qml` with 64 visual columns (32 raw bars × 2, mirrored across the vertical center: bass-at-middle, treble-at-edges). Bar color cycles through the four visible palette anchors (electric blue → jade green → royal purple → silver white → loop) over 14 s, keyed off dataIndex so mirrored columns share color and the symmetry holds at every moment. Visibility gated on a smoothed activity signal so the bar field fades out cleanly when audio stops. Caelum signed off — "Oooh yes, i like that".
+
+**Palette flexibility note:** the visualizer is the first place we *interpolate* between palette anchors rather than only using them as discrete fills. This stays in-spirit with the strict 5-color rule (no off-palette anchors introduced) while letting the color sweep be smooth. Aurora's gradients (Phase 5) were the prior precedent for smooth color blends in atmospheric overlays.
+
+**Phase 6 closed.** Audio reactivity end-to-end, plus the visualizer bonus. Stars + visualizer both honor the `enableAudio` kcfg toggle. Next: Phase 7 (install/uninstall/dev scripts) — install.sh has grown a lot, time to factor out a proper uninstall counterpart and a dev-reload helper.

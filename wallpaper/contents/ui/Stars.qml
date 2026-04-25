@@ -1,15 +1,20 @@
-// Star field with phase-driven master opacity (full at night, off in day) and
-// per-star ambient flicker (Phase 4). Layout is deterministic via Wang hash so
-// the same screen size always renders the same star positions across reloads.
+// Star field with phase-driven master opacity (full at night, off in day),
+// per-star ambient flicker, and audio-reactive sprite swap. Layout is
+// deterministic via Wang hash so the same screen size always renders the
+// same star positions across reloads.
 //
-// Phase 6 will add audio twinkle, where stars on audio peaks briefly swap to
-// the 4x4 "twinkle plus" sprite.
+// Audio reactivity (Phase 6): when `audioPeak` flips true, every star
+// briefly swaps to the 4x4 "twinkle plus" sprite — more visual pop than
+// brightening, no extra CPU. The peak is edge-triggered + held for ~250ms
+// by AudioReader.qml, so this lights up like a beat-synced flash and
+// returns to normal between hits.
 import QtQuick
 
 Item {
     id: starField
 
     required property real cyclePhase
+    property bool audioPeak: false
 
     property real horizonFraction: 0.7
     property int count: 90
@@ -43,9 +48,10 @@ Item {
             id: star
 
             property int sizeRoll: starField._intInRange(starField.seed + index * 31 + 1, 0, 99)
-            source: sizeRoll < 70  ? "../images/stars/star_1x1.png"
-                  : sizeRoll < 90  ? "../images/stars/star_2x2.png"
-                                   : "../images/stars/star_3x3.png"
+            source: starField.audioPeak ? "../images/stars/star_4x4_plus.png"
+                  : sizeRoll < 70       ? "../images/stars/star_1x1.png"
+                  : sizeRoll < 90       ? "../images/stars/star_2x2.png"
+                                        : "../images/stars/star_3x3.png"
 
             x: starField._intInRange(starField.seed + index * 53 + 7,  0, Math.max(1, starField.width - 4))
             y: starField._intInRange(starField.seed + index * 71 + 13, 0, Math.max(1, Math.floor(starField.height * starField.horizonFraction * 0.95) - 4))

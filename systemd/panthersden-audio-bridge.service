@@ -1,0 +1,13 @@
+[Unit]
+Description=Panther's Den audio bridge (cava raw -> intensity file)
+# Bridge can start before cava — it'll block on the fifo until cava connects.
+After=pipewire-pulse.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/share/panthersden-wallpaper/panthersden-audio-bridge.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

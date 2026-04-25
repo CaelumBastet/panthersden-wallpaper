@@ -55,14 +55,16 @@
 - [x] ⏸ PAUSE — Caelum confirmed all five renderers via iterative dev-force testing
 
 ## Phase 6: Audio reactivity (Cava)
-- [ ] Cava installed and standalone-tested
-- [ ] panthersden-cava.service systemd unit
-- [ ] Cava config (tools/cava-config.conf) — raw binary → pipe
-- [ ] QML AudioReader reads pipe, computes intensity
-- [ ] Stars twinkle on audio peaks (night only)
-- [ ] Graceful fallback on empty/missing pipe
-- [ ] Config panel toggle to disable audio reactivity
-- [ ] ⏸ PAUSE — Caelum plays music, confirms response
+- [x] Cava installed and standalone-tested — `sudo dnf install cava` on Fedora 43, integrated via the bridge
+- [x] panthersden-cava.service systemd user unit — runs cava with substituted UID config, restarts on failure
+- [x] Cava config (`tools/cava-config.conf`) — 32 bars, 60 fps, raw 8-bit binary → fifo at `$XDG_RUNTIME_DIR/panthersden-cava`
+- [x] Python audio bridge (`tools/panthersden-audio-bridge.py`) — reads cava fifo, writes `intensity,bar1,...,bar32` to `$XDG_RUNTIME_DIR/panthersden-intensity` via atomic tmp+rename
+- [x] QML `AudioReader.qml` polls the intensity file at 30 fps via XHR — exposes `intensity` (0..1), `peak` (edge-triggered + held 250 ms), `bars` (length-32 array). Path resolved via `StandardPaths.RuntimeLocation` (no UID hardcoding)
+- [x] Stars twinkle on audio peaks (night only) — `Stars.qml` swaps to `star_4x4_plus.png` when `audioPeak` is true; gated by cyclePhase in main.qml so day-time peaks don't fire
+- [x] Graceful fallback on empty/missing pipe — XHR errors / NaN parse → intensity=0, bars=[], scene runs unaffected
+- [x] Config panel toggle to disable audio reactivity — `enableAudio` kcfg drives `AudioReader.enabled`
+- [x] **Bonus: `Visualizer.qml`** — mirrored EQ butterfly in the floor band. 64 visual columns (bars × 2, mirrored across vertical center: bass at the middle, treble at the edges). Bar colors interpolate between the four visible palette anchors with a slow rotation, keyed off dataIndex so mirrored columns share their color
+- [x] ⏸ PAUSE — Caelum confirmed reactivity, visualizer, and asked for the visualizer mirroring tweak; all signed off
 
 ## Phase 7: Install/uninstall/dev scripts
 - [ ] scripts/install.sh installs wallpaper + service, enables service

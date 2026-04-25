@@ -1,0 +1,17 @@
+[Unit]
+Description=Cava audio analyzer for Panther's Den wallpaper
+# Make sure pulse/pipewire is up before we try to read audio.
+After=pipewire-pulse.service pipewire.service
+Wants=pipewire-pulse.service pipewire.service
+
+[Service]
+Type=simple
+# Substitute the live UID into the cava config (raw_target needs an
+# absolute path; cava can't expand $XDG_RUNTIME_DIR itself).
+ExecStartPre=/bin/sh -c 'mkdir -p %h/.config/cava && sed "s|REPLACE_UID|$(id -u)|g" %h/.local/share/panthersden-wallpaper/cava-config.conf > %h/.config/cava/panthersden.conf'
+ExecStart=/usr/bin/cava -p %h/.config/cava/panthersden.conf
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
