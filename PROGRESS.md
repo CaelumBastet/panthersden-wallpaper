@@ -74,10 +74,10 @@
 - [x] ⏸ PAUSE — Caelum confirmed clean state after the round-trip
 
 ## Phase 8: Polish and docs
-- [ ] README with screenshots (Caelum provides), install, troubleshooting
-- [ ] docs/architecture.md
-- [ ] docs/palette.md
-- [ ] docs/known-issues.md
-- [ ] Code reviewed for hardcoded paths / personal info
-- [ ] Repo ready for optional manual public push
-- [ ] ⏸ DONE — final review with Caelum
+- [x] README rewritten — install / iterate / uninstall / config / aesthetic / layout. No screenshots per Caelum's call (text-only).
+- [x] `docs/architecture.md` — scene composition, day/night cycle, weather state machine, audio pipeline, hot-reload reality
+- [x] `docs/palette.md` — 5-color palette, anchor roles per renderer, pixel-art discipline, palette-interpolation in-spirit rule, translucent overlay rule
+- [x] `docs/known-issues.md` — Plasma 6 / Qt 6 gotchas (QML cache, ComponentBehavior, XHR file-read, Palette QtObject, console.log routing, NumberAnimation `to:` sampling, stub-files-first)
+- [x] Code reviewed for hardcoded paths / personal info — zero `/home/<user>` paths, zero emails, zero hostname/machine refs in tracked source/config. DEVLOG/PROGRESS retain "Caelum" first-name references per Caelum's explicit call (the GitHub username already identifies the author).
+- [x] Repo ready for optional manual public push — pushed to Caelum's GitHub
+- [x] ⏸ DONE — Phase 8 closed, project shipped

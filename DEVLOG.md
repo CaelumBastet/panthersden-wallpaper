@@ -289,3 +289,21 @@ Per Caelum's earlier "no C++ bridge" call, the cava-to-QML adapter is a Python s
 **End-to-end test** (Caelum's run): inventoried pre-state (wallpaper plugin, audio bridge dir, 2 unit files, plasmashell drop-in, generated cava config, 2 runtime files, both services active). One catch caught pre-test: the manual drop-in I created earlier in Phase 6 was named `qml-xhr-file-read.conf` while install.sh writes `panthersden-qml-xhr.conf` — uninstall.sh would have orphaned the old file. Renamed it to the canonical name before the test. Then ran uninstall.sh: every file removed, every service inactive + not-found, the empty drop-in directory `rmdir`'d. Ran dev-reload.sh: every file restored, services active, intensity flowing, plasmashell auto-restored Panther's Den as the active wallpaper without a manual System Settings click. **Lesson: when you create an ad-hoc artifact mid-session, rename it to the install.sh-canonical path immediately — otherwise the uninstall path won't match.**
 
 **Phase 7 closed.** Repo is now installable and removable cleanly via the scripts. Next: Phase 8 (README polish + screenshots + final personal-info scrub for optional public push).
+
+---
+
+## 2026-04-24 — Phase 8: docs + scrub + ship
+
+**Docs.** Three new files under `docs/`:
+
+- `architecture.md` — scene composition, z-order, the day/night cycle, the weather state machine, the full audio pipeline diagram, hot-reload reality
+- `palette.md` — the 5-color palette, per-renderer anchor roles, pixel-art discipline rules, the "interpolation between anchors is in-spirit" exception (with the aurora and visualizer as precedent), the translucent overlay rule
+- `known-issues.md` — every Plasma 6 / Qt 6 gotcha pinned during build (QML cache, ComponentBehavior bound, XHR file-read env var, Palette QtObject scoping, console.log not flowing, NumberAnimation `to:` sampling, stub-files-first)
+
+`README.md` rewritten end-to-end: requirements / install / iterate / uninstall / config / aesthetic / layout / pointers to the docs. Caelum opted out of screenshots — text-only.
+
+**Personal-info scrub.** Searched all tracked source and config files for `/home/<user>` paths, email addresses, hostnames, and machine identifiers. Result: clean. Source uses `$HOME` / `%h` / QML `StandardPaths` exclusively (see Phase 6 for the QML approach), systemd units use `%h`, the cava config has its UID substituted at service start. Author field on `metadata.json` is already pseudonymous ("BigcatOS"). The only personal-info hits are in `DEVLOG.md` and `PROGRESS.md` (~48 references to "Caelum"), which Caelum explicitly opted to leave — the GitHub username already identifies them and scrubbing the dev log to anonymous narration would read worse.
+
+**Push.** Pushed to Caelum's GitHub via `gh repo create` + `git push` once gh CLI was authenticated. Repo is public.
+
+**Phase 8 closed. Project shipped.** Day/night cycle, parallax clouds, ambient star flicker, random-color shooting stars, 5-event weather scheduler with the aurora wash as the signature look, cava-driven star twinkle and mirrored EQ visualizer, all install/uninstall/dev-reload tooling, and full docs. Eight phases, one workday.
