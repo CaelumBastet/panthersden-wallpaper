@@ -76,6 +76,25 @@ WallpaperItem {
     }
 
     // ------------------------------------------------------------------
+    // Weather config (Phase 5)
+    // ------------------------------------------------------------------
+
+    // Dev override — non-empty pins the named weather event continuously,
+    // bypassing both the kcfg `debugForceWeather` and the random scheduler.
+    // Set during dev to test individual renderers; leave "" in committed code.
+    readonly property string _devForceWeather: ""
+
+    readonly property string forceWeather: {
+        if (_devForceWeather !== "") return _devForceWeather
+        const v = configuration.debugForceWeather
+        return v ? v : ""
+    }
+    readonly property string weatherFrequency: {
+        const v = configuration.weatherFrequency
+        return v ? v : "normal"
+    }
+
+    // ------------------------------------------------------------------
     // Scene
     // ------------------------------------------------------------------
 
@@ -115,6 +134,17 @@ WallpaperItem {
         id: shooters
         anchors.fill: parent
         cyclePhase: root.cyclePhase
+    }
+
+    // Weather system — sits ABOVE stars/clouds so rain/snow/fog/lightning
+    // overlay the scene; aurora renders into the same layer.
+    Weather {
+        id: weather
+        anchors.fill: parent
+        cyclePhase: root.cyclePhase
+        weatherFrequency: root.weatherFrequency
+        forceWeather: root.forceWeather
+        z: 5
     }
 
     Rectangle {

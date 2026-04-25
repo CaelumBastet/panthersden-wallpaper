@@ -44,15 +44,15 @@
 - [x] ⏸ PAUSE — Caelum confirmed parallax cloud field looks good
 
 ## Phase 5: Weather system
-- [ ] Weather state machine (idle → event → cleanup → idle)
-- [ ] Random scheduler, configurable frequency
-- [ ] Rain renderer
-- [ ] Snow renderer
-- [ ] Fog renderer
-- [ ] Lightning renderer (pre-flash + flash)
-- [ ] Aurora renderer (night-only)
-- [ ] Hidden debug option to force-trigger each event
-- [ ] ⏸ PAUSE — Caelum triggers each manually, confirms all five
+- [x] Weather state machine (idle → event → cleanup → idle) — `Weather.qml` controller + `Loader` that swaps in the active renderer
+- [x] Random scheduler, configurable frequency — `weatherFrequency` kcfg: off / rare (60–90 min) / normal (30–40 min) / frequent (10–20 min); normal cadence shifted from spec per Caelum
+- [x] Rain renderer — 220 diagonal electric-blue streaks, per-drop speed/x jitter, 1.5s top-to-bottom for baseline drop
+- [x] Snow renderer — 140 flakes mixing 1x1 and 2x2 sprites, slow drift + per-flake sine-wave horizontal sway
+- [x] Fog renderer — silver + amoled-black balanced overlays for a true gray haze (no brightness lift), breathing pulse
+- [x] Lightning renderer — purple pre-tint, 8–15 strobe-y bluish-white flashes per strike with per-flash brightness jitter + ~35% sub-burst chance, 2–7s strike cooldown
+- [x] Aurora renderer (night-only) — soft atmospheric wash: 3 overlapping jade→purple gradient bands, each breathing at its own rhythm. Original segmented-curtain version scrapped per Caelum ("tacky")
+- [x] Hidden debug option to force-trigger each event — `configuration.debugForceWeather` kcfg + `_devForceWeather` override in main.qml
+- [x] ⏸ PAUSE — Caelum confirmed all five renderers via iterative dev-force testing
 
 ## Phase 6: Audio reactivity (Cava)
 - [ ] Cava installed and standalone-tested

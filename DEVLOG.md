@@ -218,3 +218,27 @@ With this pragma, ids declared in the document scope (`layer`) become reachable 
 **Caelum's QA**: confirmed clouds scrolling, three speeds visible, parallax good. Stars + horizon unchanged. Brief follow-up question about perceived speed inversion (mid+far feeling faster than near) — explained as a perception bias from cloud-count asymmetry (8 small clouds doing tiny motions feel "busier" than 4 large ones doing big sweeps). Spec values (6 / 14 / 28 px/sec) retained.
 
 **Phase 4 closed.** Stars + shooting stars + day-night cycle + cloud parallax all working. Next: Phase 5 (weather system).
+
+---
+
+## 2026-04-24 — Phase 5: weather system
+
+**Architecture:**
+
+- `Weather.qml` — top-level controller. Holds `state` (`"idle"` or one of the 5 event names), an inter-event Timer, and a `Loader` that swaps in the active renderer. Applies `debugForceWeather` / `_devForceWeather` override by pinning state and halting the scheduler.
+- 5 renderer files (`RainLayer`, `SnowLayer`, `FogLayer`, `LightningLayer`, `AuroraLayer`), each self-contained under `ui/`. Renderers that need cycle context (`AuroraLayer.cyclePhase`) receive it explicitly.
+- Qt 6 ComponentBehavior gotcha resurfaced: `Component { ... AuroraLayer { cyclePhase: weather.cyclePhase } }` bindings inside Weather.qml reach document-scope ids and need `pragma ComponentBehavior: Bound` just like the Repeater delegates in CloudLayer. Added the pragma preemptively based on the Phase 4 lesson — no bugs from this this time.
+- `_devForceWeather` string property in main.qml mirrors the cycle-duration override pattern: non-empty value pins the named renderer for dev testing, empty string lets the scheduler run normally. Removed before commit.
+- Initial rollout failed: wrote Weather.qml referencing 5 renderer types but only created RainLayer.qml. Plasma loaded Weather → unresolved `FogLayer is not a type` → whole main.qml errored → black screen. Fixed by creating one-line stub files (`Item {}`) for the four unbuilt renderers, then filling them in one at a time. **Lesson: when a controller references N subtypes, create stubs for all N before wiring the controller, even if implementing them incrementally.**
+
+**Renderer design calls (all Caelum-driven via iteration):**
+
+- **Rain** landed first try at 220 drops / 1.5 s traverse / scale 2. "Looks good for simple rain" — Caelum noted that if we ever add a "thunderstorm" combined event in a future phase, density should bump.
+- **Snow** landed first try at 140 flakes mixing 1×1 / 2×2 sprites, 18 s traverse, sine-wave sway amplitude 6–20 px.
+- **Fog** iterated twice. Original spec says "purple/gray" — Caelum pushed back: too purple, wants "washout of colors". Dropped the purple overlay. Then: pure-silver wash felt like "the screen is getting brighter". Solution: balance silver (0.20) with slightly heavier amoled-black (0.22) — silver desaturates, black anchors the brightness. Reads as true gray haze. Both layers pulse together.
+- **Lightning** iterated three times. Original was too conservative (2–4 flashes, 80–150 ms, white). Caelum wanted "more strobe-y" and "a bit bluish" — bumped to 4–7 / 50–120 ms, added electric-blue underlay with silver-white softener on top. Still not enough: "even more strobe-y" (Caelum runs 120–360 Hz displays). Final: 3–15 flashes per strike (wide shape range), 25–70 ms flashes, 25–135 ms gaps, + three variation axes: per-strike intensity 0.55–1.0 (distant/close feel), per-flash brightness jitter 0.45–1.0, ~35% sub-burst chance after the main burst for asymmetric strike shapes. Reads like real lightning now.
+- **Aurora** is the one that took real work. First try: pixel-grid curtains (5 curtains × 36 cols × 12 rows ≈ 2160 rectangles, each column displaced by a sine wave y-offset, jade rows at bottom transitioning to purple at top). Caelum: "looks tacky" — scrapped. Pivoted to **soft atmospheric wash**: 3 overlapping translucent Rectangles with QML `Gradient`s (purple→jade→transparent), each breathing at a different rhythm (4.5 / 5.5 / 6.5 s half-cycles), phase-staggered so the visual weight drifts between bands without any translation. The gradient blend breaks strict pixel-art discipline, but the wash is atmospheric (same justification as fog's translucent overlays), and a hard-banded gradient read as color stripes, not aurora. Caelum: "oooooooooooooooooooooooooooooooooooooooooooooooooh, yes, this." Signed.
+
+**Scheduler calibration:** spec default was 5–15 min between events ("normal"); Caelum called for 30–40 min. Shifted the whole ladder: rare 60–90 min, normal 30–40 min, frequent 10–20 min. Gives a calmer baseline — weather feels like punctuation, not the dominant thing happening.
+
+**Phase 5 closed.** All 5 renderers working, scheduler active in production, aurora night-gated. Next: Phase 6 (Cava audio reactivity).
